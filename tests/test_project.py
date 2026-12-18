@@ -47,7 +47,6 @@ def test_encoder():
     print("Test 2 codes:", codes)
     print_letter_table(pairs, codes)
     print("Bits:", bits)
-    print("Total bits:", len(bits))
     print("Nodes visited:", visits, "| Letters encoded:", steps)
 
 if __name__ == "__main__":
