@@ -24,6 +24,32 @@ def test_counting():
     print("Sorted counts:", result)
     print("Comparisons:", comparisons)
 
+def test_encoder():
+
+    from src.counting import count_and_sort
+    from src.huffman_tree import build_huffman_tree
+    from src.encoder import build_codes, encode, print_letter_table
+
+# Test 1: letter counts (no message, so only the codes and the total bits)
+    pairs = test_1()
+    root, _, _, _ = build_huffman_tree(pairs)
+    codes, visits = build_codes(root)
+    print("Test 1 codes:", codes)
+    print_letter_table(pairs, codes)
+    print("Nodes visited:", visits)
+
+    # Test 2: the message
+    message = test_2()
+    pairs, _ = count_and_sort(message)
+    root, _, _, _ = build_huffman_tree(pairs)
+    codes, visits = build_codes(root)
+    bits, steps = encode(message, codes)
+    print("Test 2 codes:", codes)
+    print_letter_table(pairs, codes)
+    print("Bits:", bits)
+    print("Total bits:", len(bits))
+    print("Nodes visited:", visits, "| Letters encoded:", steps)
 
 if __name__ == "__main__":
     test_counting()
+    test_encoder()
