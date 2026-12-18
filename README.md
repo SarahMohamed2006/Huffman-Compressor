@@ -1,126 +1,101 @@
 # Huffman Compressor
 
-Algorithm Design team project (project 3): compress a text message with Huffman coding.
-Count the letters, build the tree, encode, decode and compare the sizes.
+**Algorithm Design — Project 3**
 
-## Algorithms
+A menu-driven Huffman text compressor. The program counts character frequencies, builds a Huffman tree, generates binary codes, encodes and decodes text, and compares the storage cost of ASCII, fixed-size coding, and Huffman coding (including the code table).
 
-| # | Algorithm | File |
-|:-:|-----------|------|
-| 1 | Letter counting and sorting | `src/counting.py` |
-| 2 | Huffman tree | `src/huffman_tree.py` |
-| 3 | Codes and encoder | `src/encoder.py` |
-| 4 | Decoder | `src/decoder.py` |
-| 5 | Cost report | `src/cost_report.py` |
+## Run the project
+
+From the project root:
+
+```bash
+python main.py
+```
+
+No third-party packages are required (Python 3).
+
+To run the project's checks:
+
+```bash
+python tests/test_project.py
+```
+
+## Project structure
+
+```text
+Huffman-Compressor/
+│
+├── main.py                 # Main runner: menus, workflow, and calls to algorithms
+│
+├── src/
+│   ├── counting.py         # Algorithm 1: count characters and insertion sort
+│   ├── huffman_tree.py     # Algorithm 2: build the Huffman tree
+│   ├── node.py             # Tree node data structure
+│   ├── encoder.py          # Algorithm 3: generate codes and encode text
+│   ├── decoder.py          # Algorithm 4: decode the bit string
+│   └── cost_report.py      # Algorithm 5: compare storage costs
+│
+├── tests/
+│   └── test_project.py     # Test cases and expected results
+│
+├── outputs/
+│   └── test_output.txt     # Saved output from the complete demo
+│
+├── report/
+│   └── report.md           # Project report and analysis
+│
+├── .gitignore
+└── README.md
+```
+
+## Separation of responsibilities
+
+- `main.py` is the single entry point. It handles the menus, prepares the input, imports the algorithm functions from `src/`, calls them in order, and displays/saves the results. It coordinates the algorithms but does not implement their core logic.
+- Each algorithm is implemented in its own module under `src/`. These modules can be opened and explained independently.
+- `tests/` contains checks; it is not part of the normal application run.
+- `outputs/` stores generated program output. The complete demo (input-menu option 5) writes `outputs/test_output.txt`.
+- `report/` contains the written project report.
+
+## Menu guide
+
+### Input menu
+
+| Choice | Action |
+|---|---|
+| 1 | Use Test 1: letter counts `A 3 B 5 C 6 D 9 E 15` |
+| 2 | Use Test 2: `ABRACADABRA` |
+| 3 | Enter a custom message |
+| 4 | Enter custom letter counts |
+| 5 | Run the complete demonstration on both test inputs and save the output |
+| 0 | Exit |
+
+After selecting an input, the algorithm menu lets you run Algorithms 1–5 individually, run all five in sequence, or display the step-count table.
+
+### Algorithm modules
+
+| # | Module | Responsibility |
+|---:|---|---|
+| 1 | `src/counting.py` | Count characters using a 128-entry count array and sort the non-zero frequencies using insertion sort |
+| 2 | `src/huffman_tree.py` | Repeatedly merge the two lowest-frequency nodes to build the tree |
+| 3 | `src/encoder.py` | Traverse the tree to create codes, then encode the message |
+| 4 | `src/decoder.py` | Decode the bit string using the Huffman tree |
+| 5 | `src/cost_report.py` | Compare ASCII, fixed-size, and Huffman storage costs, including the code table |
+
+`src/node.py` defines the node used by the Huffman tree.
 
 ## Test inputs
 
-| Test | Input |
-|------|-------|
-| Test 1 (letter counts) | A 3, B 5, C 6, D 9, E 15 |
-| Test 2 (message) | `ABRACADABRA` |
+- **Test 1:** `A:3, B:5, C:6, D:9, E:15`
+- **Test 2:** `ABRACADABRA`
 
-## Algorithm 1: letter counting and sorting
+When Test 1 is selected, only frequencies are provided, not an original message. For the encoding and decoding demonstration, the application constructs a sample message containing each character repeated according to its frequency. This preserves the supplied frequencies.
 
-1. Count the letters with a count array of size 128 (the counting-sort idea).
-2. Sort the letters by count, ascending, with insertion sort.
+## Main results
 
-**Test 2 result** (8 comparisons):
+For Test 1, the encoded message requires 83 bits with Huffman coding, compared with 114 bits using a fixed-size code and 304 bits using ASCII. Including the code table, the totals are 137, 169, and 304 bits respectively.
 
-| Letter | C | D | B | R | A |
-|--------|:-:|:-:|:-:|:-:|:-:|
-| Count  | 1 | 1 | 2 | 2 | 5 |
+For `ABRACADABRA`, the message requires 23 Huffman bits. Including the table, Huffman requires 77 bits, compared with 88 bits for both ASCII and the fixed-size method.
 
-**Cost**
+Huffman is not always the best choice for short messages. The cost report includes `ABCDE` as an example where the table overhead makes Huffman larger than ASCII.
 
-| Step | Cost |
-|------|------|
-| Counting | Θ(n + k), n = message length, k = 128 |
-| Insertion sort, best case | Θ(d), d = number of different letters |
-| Insertion sort, worst case | Θ(d²) |
-
-## Algorithm 2: Huffman Tree Construction
-
-1. Create a leaf node for each character using its frequency.
-2. Sort the nodes by frequency in ascending order.
-3. Repeatedly remove the two nodes with the smallest frequencies.
-4. Create a parent node with their combined frequency.
-5. Insert the parent back into the sorted list.
-6. Continue until one node remains. This node is the root of the Huffman Tree.
-
-Each merge combines the two smallest frequencies. The resulting tree is used by Algorithm 3 to generate the binary codes.
-
-### Test 1 result
-
-Input frequencies: A 3, B 5, C 6, D 9, E 15.
-
-| Round | First Node | Second Node | Combined Frequency |
-|:-:|:-:|:-:|:-:|
-| 1 | A (3) | B (5) | 8 |
-| 2 | C (6) | AB (8) | 14 |
-| 3 | D (9) | CAB (14) | 23 |
-| 4 | E (15) | DCAB (23) | 38 |
-
-**Root frequency:** 38
-
-### Test 2 result
-
-Input message: `ABRACADABRA`
-
-Sorted frequencies: C (1), D (1), B (2), R (2), A (5).
-
-| Round | First Node | Second Node | Combined Frequency |
-|:-:|:-:|:-:|:-:|
-| 1 | C (1) | D (1) | 2 |
-| 2 | B (2) | CD (2) | 4 |
-| 3 | R (2) | BCD (4) | 6 |
-| 4 | A (5) | RBCD (6) | 11 |
-
-**Root frequency:** 11 (equal to the message length).
-
-### Cost
-
-Let d be the number of distinct characters.
-
-| Operation | Count | Cost |
-|-----------|:-:|------|
-| Initial sorting | 1 | O(d log d) |
-| Merging nodes | d - 1 | d - 1 frequency additions |
-| Reinserting merged nodes | Up to O(d) per merge | O(d²) total |
-| Total tree nodes | 2d - 1 | O(d) space |
-
-**Overall Time Complexity:** O(d²), because the implementation uses a sorted list and reinserts each merged node while maintaining the order.
-
-**Space Complexity:** O(d).
-
-**Test 1 statistics:** 4 merges, 4 frequency additions, 6 reinsertion comparisons.
-
-**Test 2 statistics:** 4 merges, 4 frequency additions, 6 reinsertion comparisons.
-
-*Note: Reinsertion comparisons count only the comparisons performed while inserting merged nodes back into the sorted list. Initial sorting comparisons are not included.*
-
-## Algorithm 3: codes and encoder
-
-1. Walk the tree for the codes (left = 0, right = 1).
-2. Turn the message into bits, one code per letter.
-
-**Test 1 result** (counts A 3, B 5, C 6, D 9, E 15), total = 83 bits:
-
-| Letter | A | B | C | D | E |
-|--------|:-:|:-:|:-:|:-:|:-:|
-| Code   | 1110 | 1111 | 110 | 10 | 0 |
-
-**Test 2 result** (`ABRACADABRA`), total = 23 bits:
-
-| Letter | A | R | B | C | D |
-|--------|:-:|:-:|:-:|:-:|:-:|
-| Code   | 0 | 10 | 110 | 1110 | 1111 |
-
-Bits: `01101001110011110110100`
-
-**Cost**
-
-| Step | Counted | Cost |
-|------|---------|------|
-| Walk the tree | 9 nodes visited (d = 5) | Θ(d) |
-| Encode the message | 11 letters (n = 11) | Θ(n) |
+See [`report/report.md`](report/report.md) for the detailed results, complexity analysis, and discussion.

@@ -1,0 +1,216 @@
+
+================================================================
+INPUT: Test 1 - letter counts (A 3, B 5, C 6, D 9, E 15)
+================================================================
+
+================================================================
+ALGORITHM 1 - Letter counting and sorting
+================================================================
+Input: letter counts as given (no message to count).
+Given order: [('A', 3), ('B', 5), ('C', 6), ('D', 9), ('E', 15)]
+
+Sorted by count (insertion sort):
+  'A': 3
+  'B': 5
+  'C': 6
+  'D': 9
+  'E': 15
+Different letters d = 5
+Insertion sort comparisons: 4  (best case d-1 = 4, worst case d(d-1)/2 = 10)
+
+================================================================
+ALGORITHM 2 - Huffman tree
+================================================================
+Input (from algorithm 1, sorted): [('A', 3), ('B', 5), ('C', 6), ('D', 9), ('E', 15)]
+
+Huffman Tree Construction
+Round 1: A(3) + B(5) = 8
+Round 2: C(6) + AB(8) = 14
+Round 3: D(9) + CAB(14) = 23
+Round 4: E(15) + DCAB(23) = 38
+Root frequency: 38
+
+The tree (0 = left, 1 = right):
+* (38)
+    0: 'E' (15)
+    1: * (23)
+        0: 'D' (9)
+        1: * (14)
+            0: 'C' (6)
+            1: * (8)
+                0: 'A' (3)
+                1: 'B' (5)
+
+Merges: 4 (d - 1 = 4), additions: 4, reinsertion comparisons: 6
+
+================================================================
+ALGORITHM 3 - Codes and encoder
+================================================================
+Letter table (left = 0, right = 1):
+letter  count   code        length  bits  
+'A'     3       1110        4       12    
+'B'     5       1111        4       20    
+'C'     6       110         3       18    
+'D'     9       10          2       18    
+'E'     15      0           1       15    
+Total bits: 83
+Tree nodes visited while walking: 9 (2d - 1 = 9)
+
+Counts have no message, so a sample message with the same counts is encoded:
+Sample: 'AAABBBBBCCCCCCDDDDDDDDDEEEEEEEEEEEEEEE'
+Bits: 11101110111011111111111111111111110110110110110110101010101010101010000000000000000 (83 bits)
+Letters encoded: 38
+
+================================================================
+ALGORITHM 4 - Decoder
+================================================================
+Bits (from algorithm 3): 11101110111011111111111111111111110110110110110110101010101010101010000000000000000 (83 bits)
+Decoded: 'AAABBBBBCCCCCCDDDDDDDDDEEEEEEEEEEEEEEE' -> OK
+decode(encode(sample message)) = sample message: True
+Bits read: 83
+
+================================================================
+ALGORITHM 5 - Cost report
+================================================================
+n = 38 letters, d = 5 different, fixed code = 3 bit(s) per letter
+Method      No table   Table  With table
+ASCII            304       0         304
+Fixed            114      55         169
+Huffman           83      54         137
+
+Huffman vs ASCII : without table saves 221 bits; with table saves 167 bits (54.9%)
+Huffman vs Fixed : without table saves 31 bits; with table saves 32 bits (18.9%)
+Cheapest with the table: Huffman (137 bits)
+Huffman worth it? True
+Steps counted (additions): 17
+
+================================================================
+INPUT: Test 2 - message "ABRACADABRA"
+================================================================
+
+================================================================
+ALGORITHM 1 - Letter counting and sorting
+================================================================
+Message: 'ABRACADABRA'
+Count array c (k = 128), non-zero cells:
+  c['A'] = 5
+  c['B'] = 2
+  c['C'] = 1
+  c['D'] = 1
+  c['R'] = 2
+Counting steps: n + k = 11 + 128 = 139
+
+Sorted by count (insertion sort):
+  'C': 1
+  'D': 1
+  'B': 2
+  'R': 2
+  'A': 5
+Different letters d = 5
+Insertion sort comparisons: 8  (best case d-1 = 4, worst case d(d-1)/2 = 10)
+
+================================================================
+ALGORITHM 2 - Huffman tree
+================================================================
+Input (from algorithm 1, sorted): [('C', 1), ('D', 1), ('B', 2), ('R', 2), ('A', 5)]
+
+Huffman Tree Construction
+Round 1: C(1) + D(1) = 2
+Round 2: B(2) + CD(2) = 4
+Round 3: R(2) + BCD(4) = 6
+Round 4: A(5) + RBCD(6) = 11
+Root frequency: 11
+
+The tree (0 = left, 1 = right):
+* (11)
+    0: 'A' (5)
+    1: * (6)
+        0: 'R' (2)
+        1: * (4)
+            0: 'B' (2)
+            1: * (2)
+                0: 'C' (1)
+                1: 'D' (1)
+
+Merges: 4 (d - 1 = 4), additions: 4, reinsertion comparisons: 6
+
+================================================================
+ALGORITHM 3 - Codes and encoder
+================================================================
+Letter table (left = 0, right = 1):
+letter  count   code        length  bits  
+'C'     1       1110        4       4     
+'D'     1       1111        4       4     
+'B'     2       110         3       6     
+'R'     2       10          2       4     
+'A'     5       0           1       5     
+Total bits: 23
+Tree nodes visited while walking: 9 (2d - 1 = 9)
+
+Message: 'ABRACADABRA'
+Bits: 01101001110011110110100 (23 bits)
+Letters encoded: 11
+
+================================================================
+ALGORITHM 4 - Decoder
+================================================================
+Bits (from algorithm 3): 01101001110011110110100 (23 bits)
+Decoded: 'ABRACADABRA' -> OK
+decode(encode(message)) = message: True
+Bits read: 23
+
+================================================================
+ALGORITHM 5 - Cost report
+================================================================
+n = 11 letters, d = 5 different, fixed code = 3 bit(s) per letter
+Method      No table   Table  With table
+ASCII             88       0          88
+Fixed             33      55          88
+Huffman           23      54          77
+
+Huffman vs ASCII : without table saves 65 bits; with table saves 11 bits (12.5%)
+Huffman vs Fixed : without table saves 10 bits; with table saves 11 bits (12.5%)
+Cheapest with the table: Huffman (77 bits)
+Huffman worth it? True
+Steps counted (additions): 17
+
+================================================================
+Decoder check: decode(encode(text)) = text on 3 texts
+================================================================
+'ABRACADABRA'                  bits=23   steps=23   OK
+'AAAA'                         bits=4    steps=4    OK
+'HUFFMAN CODING IS FUN'        bits=75   steps=75   OK
+All passed
+
+================================================================
+Cost report: a text where Huffman is not worth it ('ABCDE')
+================================================================
+n = 5 letters, d = 5 different, fixed code = 3 bit(s) per letter
+Method      No table   Table  With table
+ASCII             40       0          40
+Fixed             15      55          70
+Huffman           12      52          64
+
+Huffman vs ASCII : without table saves 28 bits; with table costs 24 MORE bits (-60.0%)
+Huffman vs Fixed : without table saves 3 bits; with table saves 6 bits (8.6%)
+Cheapest with the table: ASCII (40 bits)
+Huffman is NOT worth it here: ASCII (40 bits) beats Huffman (64 bits) once the table is counted.
+Huffman worth it? False
+
+================================================================
+Counts table: steps counted vs the Theta from the sections
+================================================================
+Algorithm / step                 Theta                            Test 1 (d=5)                      Test 2 (d=5)                      
+--------------------------------------------------------------------------------------------------------------------------------------
+1 Counting (count array)         Theta(n + k)                     - (counts given)                  139  [n+k = 11+128] ok            
+1 Insertion sort (comparisons)   best Theta(d), worst Theta(d^2)  4  [d-1 .. d(d-1)/2] ok           8  [d-1 .. d(d-1)/2] ok           
+2 Huffman tree: additions        d - 1                            4  [d-1 = 4] ok                   4  [d-1 = 4] ok                   
+2 Huffman tree: reinsert comps   O(d^2)                           6  [<= (d-1)(d-2)/2 = 6] ok       6  [<= (d-1)(d-2)/2 = 6] ok       
+3 Walk the tree (nodes visited)  2d - 1 = Theta(d)                9  [2d-1 = 9] ok                  9  [2d-1 = 9] ok                  
+3 Encode (letters)               Theta(n)                         38  [n = 38] ok                   11  [n = 11] ok                   
+4 Decode (bits read)             Theta(b)                         83  [b = 83] ok                   23  [b = 23] ok                   
+5 Cost report (additions)        3d + log2(d) - 1 = Theta(d)      17  [3d+w-1 = 17] ok              17  [3d+w-1 = 17] ok              
+
+k = 128 letters in the count array, n = letters in the message, d = different letters,
+b = bits, w = fixed-code width = ceil(log2 d).
+Inputs given as counts use a sample message built from those counts for the encode/decode rows.
