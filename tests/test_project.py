@@ -49,6 +49,28 @@ def test_encoder():
     print("Bits:", bits)
     print("Nodes visited:", visits, "| Letters encoded:", steps)
 
+def test_decoder():
+    from src.counting import count_and_sort
+    from src.huffman_tree import build_huffman_tree
+    from src.encoder import build_codes, encode
+    from src.decoder import decode
+
+    def round_trip(text):
+        pairs, _ = count_and_sort(text)
+        root, _, _, _ = build_huffman_tree(pairs)
+        codes, _ = build_codes(root)
+        bits, _ = encode(text, codes)
+        decoded, steps = decode(bits, root)
+        ok = decoded == text
+        print(f"{text!r:<30} bits={len(bits):<4} steps={steps:<4} {'OK' if ok else 'FAIL'}")
+        return ok
+
+    texts = ["ABRACADABRA", "AAAA", "HUFFMAN CODING IS FUN"]
+    results = [round_trip(t) for t in texts]
+    print ("All passed" if all(results) else "SOME FAILED")
+
+
 if __name__ == "__main__":
     test_counting()
     test_encoder()
+    test_decoder()
