@@ -1,6 +1,3 @@
-from src.counting import count_and_sort
-from src.huffman_tree import build_huffman_tree
-
 # Step 1: codes
 def walk(node, prefix, codes):
     if node.char is not None:

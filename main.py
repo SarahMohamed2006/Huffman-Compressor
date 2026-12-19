@@ -1,16 +1,3 @@
-"""Huffman Compressor - the menu. The whole project runs from here:  python main.py
-
-Step 1: choose the input (Test 1, Test 2, your own message, your own counts).
-Step 2: choose the algorithm (1-5) or run all five in order.
-
-Each algorithm takes the output of the one before it:
-  1 counting.py      -> sorted (letter, count) pairs
-  2 huffman_tree.py  -> tree root + merge steps
-  3 encoder.py       -> codes + bits
-  4 decoder.py       -> text back from the bits
-  5 cost_report.py   -> ASCII / fixed-size / Huffman totals
-"""
-
 import io
 import os
 import sys
@@ -33,14 +20,6 @@ SAMPLE_LIMIT = 100000      # largest sample message we build from counts
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_FILE = os.path.join(BASE_DIR, "outputs", "test_output.txt")
-
-ALGORITHM_NAMES = {
-    1: "Letter counting and sorting",
-    2: "Huffman tree",
-    3: "Codes and encoder",
-    4: "Decoder",
-    5: "Cost report",
-}
 
 
 # ---------------------------------------------------------------- helpers
@@ -163,9 +142,8 @@ def show_counting(st):
 def show_tree(st):
     header("ALGORITHM 2 - Huffman tree")
     print("Input (from algorithm 1, sorted):", st["pairs"])
-    print_merge_steps(st["merges"])
+    print_merge_steps(st["merges"], st["root"])
     root = st["root"]
-    print("Root frequency:", root.freq if root else 0)
     print("\nThe tree (0 = left, 1 = right):")
     draw_tree(root)
     d = len(st["pairs"])
@@ -198,9 +176,9 @@ def show_decoder(st, extras=True):
         print("(counts are too large to build a sample message)")
     else:
         print("Bits (from algorithm 3):", short(st["bits"], 90), f"({len(st['bits'])} bits)")
-        print("Decoded:", repr(short(st["decoded"])), "->", "OK" if st["ok"] else "FAIL")
         what = "sample message" if st["is_sample"] else "message"
-        print(f"decode(encode({what})) = {what}:", st["ok"])
+        print("Decoded:", repr(short(st["decoded"])))
+        print(f"decode(encode({what})) = {what}:", "OK" if st["ok"] else "FAIL")
         print(f"Bits read: {st['dec_steps']}")
     if extras:
         decoder_check()

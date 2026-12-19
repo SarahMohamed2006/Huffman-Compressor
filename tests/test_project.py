@@ -23,6 +23,66 @@ def test_counting():
     print("Sorted counts:", result)
     print("Comparisons:", comparisons)
 
+
+def test_huffman():
+    from src.counting import count_and_sort, insertion_sort
+    from src.huffman_tree import build_huffman_tree, print_merge_steps
+
+    # Test 1: given letter counts
+    pairs, _ = insertion_sort(test_1())
+    root, comparisons, additions, merge_steps = build_huffman_tree(pairs)
+
+    print("\nTest 1: Huffman Tree")
+    print_merge_steps(merge_steps, root)
+
+    assert root is not None
+    assert root.freq == 38
+    assert additions == 4
+    assert len(merge_steps) == 4
+
+    expected_merges = [
+    ("A", 3, "B", 5, 8),
+    ("C", 6, "AB", 8, 14),
+    ("D", 9, "CAB", 14, 23),
+    ("E", 15, "DCAB", 23, 38)
+    ]
+
+    actual_merges = [
+        (
+            step["left"], step["left_freq"],
+            step["right"], step["right_freq"],
+            step["total"]
+        )
+        for step in merge_steps
+    ]
+
+    assert actual_merges == expected_merges
+    print("Actual comparisons:", comparisons)
+    assert comparisons == 6
+
+    print("Comparisons:", comparisons)
+    print("Additions:", additions)
+    print("Test 1: PASSED")
+
+    # Test 2: ABRACADABRA
+    message = test_2()
+    pairs, _ = count_and_sort(message)
+    root, comparisons, additions, merge_steps = build_huffman_tree(pairs)
+
+    print("\nTest 2: Huffman Tree")
+    print_merge_steps(merge_steps, root)
+
+    assert root is not None
+    assert root.freq == len(message)
+    assert additions == len(pairs) - 1
+    assert len(merge_steps) == len(pairs) - 1
+
+    print("Comparisons:", comparisons)
+    print("Additions:", additions)
+    print("Test 2: PASSED")
+
+    print("\nHuffman Tree: all checks passed")
+
 def test_encoder():
 
     from src.counting import count_and_sort
@@ -70,12 +130,14 @@ def test_decoder():
 
 
 def test_cost_report():
-    from src.counting import count_and_sort
+    from src.counting import count_and_sort, insertion_sort
     from src.huffman_tree import build_huffman_tree
     from src.encoder import build_codes
     from src.cost_report import cost_report, print_cost_report, huffman_worth_it, savings
 
     def run(pairs):
+        # Algorithm 1 first: the tree needs the counts sorted (ascending)
+        pairs, _ = insertion_sort(pairs)
         root, _, _, _ = build_huffman_tree(pairs)
         codes, _ = build_codes(root)
         return cost_report(pairs, codes)
@@ -144,6 +206,7 @@ def test_cost_report():
 
 if __name__ == "__main__":
     test_counting()
+    test_huffman()
     test_encoder()
     test_decoder()
     test_cost_report()

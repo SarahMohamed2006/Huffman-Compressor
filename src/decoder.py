@@ -13,4 +13,6 @@ def decode(bits, root):
         if node.char is not None:
             out.append(node.char)
             node = root
+    if node is not root:
+        raise ValueError("bits end in the middle of a code")
     return "".join(out), steps

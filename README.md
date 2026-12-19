@@ -4,6 +4,16 @@
 
 A menu-driven Huffman text compressor. The program counts character frequencies, builds a Huffman tree, generates binary codes, encodes and decodes text, and compares the storage cost of ASCII, fixed-size coding, and Huffman coding (including the code table).
 
+## Team
+
+| # | Algorithm | Owner | Student ID |
+|:-:|-----------|-------|:-:|
+| 1 | Letter counting and sorting | Salma Maher Ali Barakat | 2401245262 |
+| 2 | Huffman tree | Sara Mohamed Ibrahim Abdel Qawy | 2401247560 |
+| 3 | Codes and encoder | Renad Adel Abdel Fattah Mohamed | 2401247764 |
+| 4 | Decoder | Roqaia Hossam Soliman Hassan Mansour | 2401246201 |
+| 5 | Cost report | Shahd Ahmed Farghaly Ahmed | 2401248124 |
+
 ## Run the project
 
 From the project root:
